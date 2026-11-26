@@ -13,6 +13,8 @@ use App\Aplicacion\Notificaciones\Contratos\PublicadorConfirmacionPedidoInterfac
 use App\Aplicacion\Notificaciones\Contratos\RegistroProcesamientoConfirmacionPedidoInterface;
 use App\Aplicacion\Notificaciones\Listeners\CrearAvisos;
 use App\Aplicacion\Notificaciones\Servicios\ManejadorEntregaConfirmacionPedido;
+use App\Aplicacion\Pedidos\Contratos\PublicadorEventosPedidoInterface;
+use App\Aplicacion\Pedidos\Listeners\PublicarEventoPedidoTrasCommit;
 use App\Dominio\Autenticacion\Repositorios\CuentaOAuthRepositorioInterface;
 use App\Dominio\Autenticacion\Repositorios\UsuarioRepositorioInterface;
 use App\Dominio\Autenticacion\Repositorios\VerificacionCorreoRepositorioInterface;
@@ -45,7 +47,10 @@ use App\Infraestructura\Persistencia\Eloquent\Repositorios\PublicacionRepositori
 use App\Infraestructura\Persistencia\Eloquent\Repositorios\RegistroProcesamientoConfirmacionPedidoEloquent;
 use App\Infraestructura\Persistencia\Eloquent\Repositorios\UsuarioRepositorioEloquent;
 use App\Infraestructura\Persistencia\Eloquent\Repositorios\VerificacionCorreoRepositorioEloquent;
+use App\Infraestructura\Servicios\ConexionCanalEventosPedido;
+use App\Infraestructura\Servicios\ConexionEventosPedidoRabbitMq;
 use App\Infraestructura\Servicios\MailNotificacionService;
+use App\Infraestructura\Servicios\PublicadorEventosPedidoRabbitMq;
 use App\Infraestructura\Servicios\RabbitMqConfirmacionPedidoConsumer;
 use App\Infraestructura\Servicios\RabbitMqConfirmacionPedidoPublisher;
 use App\Infraestructura\Servicios\SanctumTokenService;
@@ -63,6 +68,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(TokenServiceInterface::class, SanctumTokenService::class);
         $this->app->bind(NotificacionServiceInterface::class, MailNotificacionService::class);
         $this->app->bind(PublicadorConfirmacionPedidoInterface::class, RabbitMqConfirmacionPedidoPublisher::class);
+        $this->app->bind(PublicadorEventosPedidoInterface::class, PublicadorEventosPedidoRabbitMq::class);
+        $this->app->bind(ConexionCanalEventosPedido::class, ConexionEventosPedidoRabbitMq::class);
         $this->app->bind(ProcesadorConfirmacionPedidoInterface::class, ProcesarMensajeConfirmacionPedido::class);
         $this->app->bind(RegistroProcesamientoConfirmacionPedidoInterface::class, RegistroProcesamientoConfirmacionPedidoEloquent::class);
         $this->app->bind(RabbitMqConfirmacionPedidoConsumer::class, fn ($app) => new RabbitMqConfirmacionPedidoConsumer(
@@ -108,5 +115,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(PagoRegistrado::class, [CrearAvisos::class, 'pagoRegistrado']);
         Event::listen(PagoVerificado::class, [CrearAvisos::class, 'pagoVerificado']);
         Event::listen(EstadoPedidoCambiado::class, [CrearAvisos::class, 'estadoPedidoCambiado']);
+        Event::listen(PedidoCreado::class, [PublicarEventoPedidoTrasCommit::class, 'pedidoCreado']);
+        Event::listen(EstadoPedidoCambiado::class, [PublicarEventoPedidoTrasCommit::class, 'estadoPedidoCambiado']);
     }
 }

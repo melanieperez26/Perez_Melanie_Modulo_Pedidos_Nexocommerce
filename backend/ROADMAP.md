@@ -370,6 +370,15 @@ Dependencias: Todas las anteriores
 
 ---
 
+## PRACTICA INDIVIDUAL 3.2: Enrutamiento y distribucion logica
+
+- [x] Etapa 1 (2026-11-25): contrato de eventos de pedidos, validador, Message Filter y Content-Based Router. PHPUnit aislado: 49 casos, 86 aserciones.
+- [x] Etapa 2 (2026-11-25): declaración independiente de topología, publicación confirmada y cuatro procesos de consumo. PHPUnit aislado: 76 casos, 211 aserciones.
+- [x] Etapa 4 (2026-11-25): integración de eventos de pedidos mediante callback post-commit. PHPUnit aislado: 86 casos, 271 aserciones.
+- [x] Verificación de integración (2026-11-25): commits físicos, rollbacks y fallo de publicación en PostgreSQL de pruebas, con AMQP simulado. 6 casos y 188 aserciones. Regresión de confirmaciones 3.1: 14 casos y 61 aserciones.
+
+---
+
 ## Mapa rapido spec → fase
 
 | Spec | Fase |

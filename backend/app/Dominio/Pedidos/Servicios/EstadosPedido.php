@@ -6,7 +6,20 @@ namespace App\Dominio\Pedidos\Servicios;
 
 final class EstadosPedido
 {
-    private const SECUENCIA = ['PENDIENTE', 'EN_PREPARACION', 'LISTO', 'ENTREGADO'];
+    public const PENDIENTE = 'PENDIENTE';
+
+    public const EN_PREPARACION = 'EN_PREPARACION';
+
+    public const LISTO = 'LISTO';
+
+    public const ENTREGADO = 'ENTREGADO';
+
+    private const SECUENCIA = [self::PENDIENTE, self::EN_PREPARACION, self::LISTO, self::ENTREGADO];
+
+    public static function esValido(string $estado): bool
+    {
+        return in_array($estado, self::SECUENCIA, true);
+    }
 
     public static function admite(string $actual, string $siguiente): bool
     {
