@@ -33,6 +33,8 @@ use App\Http\Controllers\Orquestacion\ResumenPedidoController;
 |
 */
 
+Route::get('health', static fn () => response()->json(['status' => 'ok']));
+
 Route::prefix('v1')->group(function (): void {
 
     // -------------------------------------------------------------------------
