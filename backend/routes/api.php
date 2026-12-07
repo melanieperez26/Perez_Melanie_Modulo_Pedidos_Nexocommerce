@@ -8,6 +8,7 @@ use App\Http\Controllers\Multimedia\MultimediaController;
 use App\Http\Controllers\Notificaciones\ConfirmacionPedidoAsincronaController;
 use App\Http\Controllers\Notificaciones\ConfirmacionPedidoSincronaController;
 use App\Http\Controllers\Notificaciones\NotificacionController;
+use App\Http\Controllers\Observabilidad\ReadinessController;
 use App\Http\Controllers\Pagos\PagoController;
 use App\Http\Controllers\Pedidos\PedidoController;
 use App\Http\Controllers\Produccion\ProduccionController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Productos\ProductoController;
 use App\Http\Controllers\Publicaciones\PublicacionController;
 use App\Http\Controllers\Tienda\ConfiguracionTiendaController;
 use App\Http\Controllers\Usuarios\UsuarioController;
+use App\Http\Middleware\ObservarSonda;
 use Illuminate\Support\Facades\Route;
 
 
@@ -33,7 +35,10 @@ use App\Http\Controllers\Orquestacion\ResumenPedidoController;
 |
 */
 
-Route::get('health', static fn () => response()->json(['status' => 'ok']));
+Route::middleware(ObservarSonda::class)->group(function (): void {
+    Route::get('health', static fn () => response()->json(['status' => 'ok']));
+    Route::get('ready', ReadinessController::class);
+});
 
 Route::prefix('v1')->group(function (): void {
 

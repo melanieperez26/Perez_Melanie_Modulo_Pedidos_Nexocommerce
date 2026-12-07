@@ -13,6 +13,7 @@ use App\Aplicacion\Notificaciones\Contratos\PublicadorConfirmacionPedidoInterfac
 use App\Aplicacion\Notificaciones\Contratos\RegistroProcesamientoConfirmacionPedidoInterface;
 use App\Aplicacion\Notificaciones\Listeners\CrearAvisos;
 use App\Aplicacion\Notificaciones\Servicios\ManejadorEntregaConfirmacionPedido;
+use App\Aplicacion\Observabilidad\Contratos\SondaDisponibilidad;
 use App\Aplicacion\Pedidos\Contratos\PublicadorEventosPedidoInterface;
 use App\Aplicacion\Pedidos\Listeners\PublicarEventoPedidoTrasCommit;
 use App\Dominio\Autenticacion\Repositorios\CuentaOAuthRepositorioInterface;
@@ -54,6 +55,7 @@ use App\Infraestructura\Servicios\PublicadorEventosPedidoRabbitMq;
 use App\Infraestructura\Servicios\RabbitMqConfirmacionPedidoConsumer;
 use App\Infraestructura\Servicios\RabbitMqConfirmacionPedidoPublisher;
 use App\Infraestructura\Servicios\SanctumTokenService;
+use App\Infraestructura\Servicios\SondaPostgresLaboratorio;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -61,6 +63,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(SondaDisponibilidad::class, SondaPostgresLaboratorio::class);
+
         // Fase 1: Autenticacion y Usuarios
         $this->app->bind(UsuarioRepositorioInterface::class, UsuarioRepositorioEloquent::class);
         $this->app->bind(VerificacionCorreoRepositorioInterface::class, VerificacionCorreoRepositorioEloquent::class);
