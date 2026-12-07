@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/ci-bootstrap.php"
+         cacheResult="false"
+         failOnEmptyTestSuite="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+            <directory>tests/Unitarias</directory>
+        </testsuite>
+        <testsuite name="Health">
+            <file>tests/Feature/HealthTest.php</file>
+        </testsuite>
+    </testsuites>
+</phpunit>

@@ -1,0 +1,78 @@
+name: CI Laravel - práctica individual 4.2
+
+on:
+  push:
+    branches:
+      - feat/melanie-integracion-continua-4-2
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    # En pull_request, head_ref identifica la rama que aporta los cambios.
+    if: github.event_name == 'push' || github.head_ref == 'feat/melanie-integracion-continua-4-2'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: backend
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      DB_CONNECTION: ci_disabled
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      LOG_CHANNEL: stderr
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Configurar PHP y Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          extensions: ctype, dom, fileinfo, filter, hash, iconv, json, libxml, mbstring, openssl, pcre, phar, session, sockets, tokenizer, xml, xmlwriter
+          coverage: none
+
+      - name: Preparar entorno temporal
+        run: |
+          test ! -e .env
+          umask 077
+          grep -E '^(APP_NAME|APP_LOCALE|APP_FALLBACK_LOCALE|APP_FAKER_LOCALE)=' .env.example > .env
+          cat >> .env <<'ENV'
+          APP_ENV=testing
+          APP_DEBUG=false
+          DB_CONNECTION=ci_disabled
+          CACHE_STORE=array
+          SESSION_DRIVER=array
+          QUEUE_CONNECTION=sync
+          MAIL_MAILER=array
+          LOG_CHANNEL=stderr
+          RABBITMQ_HOST=
+          RABBITMQ_USER=
+          RABBITMQ_PASSWORD=
+          ENV
+          key="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
+          printf 'APP_KEY=%s\n' "$key" >> .env
+
+      - name: Instalar dependencias y verificar plataforma
+        run: |
+          composer install --prefer-dist --no-interaction --no-progress
+          composer check-platform-reqs
+
+      - name: Validar sintaxis PHP
+        run: git ls-files -z -- '*.php' | xargs -0 -r -n 1 php -l
+
+      - name: Ejecutar pruebas unitarias
+        run: php -d disable_functions=stream_socket_client,socket_connect,fsockopen,pfsockopen vendor/bin/phpunit --configuration phpunit.practica42.xml --testsuite Unit
+
+      - name: Verificar GET /api/health
+        run: php -d disable_functions=stream_socket_client,socket_connect,fsockopen,pfsockopen vendor/bin/phpunit --configuration phpunit.practica42.xml --testsuite Health --testdox
