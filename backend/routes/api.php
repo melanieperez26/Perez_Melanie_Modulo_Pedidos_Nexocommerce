@@ -14,6 +14,7 @@ use App\Http\Controllers\Produccion\ProduccionController;
 use App\Http\Controllers\Productos\DisenoPersonalizadoController;
 use App\Http\Controllers\Productos\ProductoController;
 use App\Http\Controllers\Publicaciones\PublicacionController;
+use App\Http\Controllers\Solicitudes\SolicitudController;
 use App\Http\Controllers\Tienda\ConfiguracionTiendaController;
 use App\Http\Controllers\Usuarios\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +33,8 @@ use App\Http\Controllers\Orquestacion\ResumenPedidoController;
 | Autorizacion: middleware VerificarRol (alias 'rol').
 |
 */
+
+Route::post('solicitudes', [SolicitudController::class, 'store']);
 
 Route::prefix('v1')->group(function (): void {
 

@@ -52,6 +52,18 @@ return [
 
     'channels' => [
 
+        'solicitudes_auditoria' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/solicitudes-auditoria.log'),
+            'level' => 'info',
+        ],
+
+        'solicitudes_notificaciones' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/solicitudes-notificaciones.log'),
+            'level' => 'info',
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),

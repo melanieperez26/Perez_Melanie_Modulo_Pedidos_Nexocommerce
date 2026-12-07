@@ -44,6 +44,22 @@ return [
             'transaction_mode' => 'DEFERRED',
         ],
 
+        'sqlite_practica34' => [
+            'driver' => 'sqlite',
+            'url' => null,
+            'database' => database_path('practica_34.sqlite'),
+            'prefix' => '',
+            'foreign_key_constraints' => true,
+        ],
+
+        'sqlite_practica34_test' => [
+            'driver' => 'sqlite',
+            'url' => null,
+            'database' => ':memory:',
+            'prefix' => '',
+            'foreign_key_constraints' => true,
+        ],
+
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL'),

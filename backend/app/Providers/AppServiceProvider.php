@@ -15,11 +15,16 @@ use App\Aplicacion\Notificaciones\Listeners\CrearAvisos;
 use App\Aplicacion\Notificaciones\Servicios\ManejadorEntregaConfirmacionPedido;
 use App\Aplicacion\Pedidos\Contratos\PublicadorEventosPedidoInterface;
 use App\Aplicacion\Pedidos\Listeners\PublicarEventoPedidoTrasCommit;
+use App\Aplicacion\Solicitudes\Listeners\NotificarResponsable;
+use App\Aplicacion\Solicitudes\Listeners\RegistrarAuditoria;
 use App\Dominio\Autenticacion\Repositorios\CuentaOAuthRepositorioInterface;
 use App\Dominio\Autenticacion\Repositorios\UsuarioRepositorioInterface;
 use App\Dominio\Autenticacion\Repositorios\VerificacionCorreoRepositorioInterface;
 use App\Dominio\Carrito\Repositorios\CarritoRepositorioInterface;
 use App\Dominio\Categorias\Repositorios\CategoriaRepositorioInterface;
+use App\Dominio\Solicitudes\Eventos\SolicitudCreada;
+use App\Dominio\Solicitudes\Repositorios\SolicitudRepositorioInterface;
+use App\Infraestructura\Persistencia\Eloquent\Repositorios\SolicitudRepositorioEloquent;
 use App\Dominio\Multimedia\Repositorios\MultimediaRepositorioInterface;
 use App\Dominio\Notificaciones\Eventos\EstadoPedidoCambiado;
 use App\Dominio\Notificaciones\Eventos\PagoRegistrado;
@@ -61,6 +66,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(SolicitudRepositorioInterface::class, SolicitudRepositorioEloquent::class);
+
         // Fase 1: Autenticacion y Usuarios
         $this->app->bind(UsuarioRepositorioInterface::class, UsuarioRepositorioEloquent::class);
         $this->app->bind(VerificacionCorreoRepositorioInterface::class, VerificacionCorreoRepositorioEloquent::class);
@@ -111,6 +118,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Event::listen(SolicitudCreada::class, RegistrarAuditoria::class);
+        Event::listen(SolicitudCreada::class, NotificarResponsable::class);
+
         Event::listen(PedidoCreado::class, [CrearAvisos::class, 'pedidoCreado']);
         Event::listen(PagoRegistrado::class, [CrearAvisos::class, 'pagoRegistrado']);
         Event::listen(PagoVerificado::class, [CrearAvisos::class, 'pagoVerificado']);
